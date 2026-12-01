@@ -1,11 +1,11 @@
-/* Public event announcement. Keep in sync with WINTER_PREVIEW_START in quests.py. */
+/* Winter Wonderland on the community page. Keep the dates in sync with winter_catalog.py. */
 (() => {
   'use strict';
   const winter = {
-    id: 'winter_2026', name: 'Winter Wonderland', phase: 'upcoming',
+    id: 'winter_2026', name: 'Winter Wonderland',
     starts_at: '2026-12-01T00:00:00+09:00',
+    shop_ends_at: '2027-01-04T00:00:00+09:00',
     badge: 'https://cdn.discordapp.com/emojis/1558471904090914887.png?size=128&quality=lossless',
-    announcement: true,
   };
   const el = (tag, text, className) => {
     const item = document.createElement(tag);
@@ -53,7 +53,18 @@
         if(!raffle)row.dataset.rank=String(index+1);
         if(!raffle) row.append(el('strong',`#${index+1}`,'winter-rank'));
         if(/^https:\/\//.test(player.avatar||'')){const img=el('img');img.src=player.avatar;img.alt='';img.width=32;img.height=32;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();row.append(img);}
-        const text=el('div',undefined,'winter-player-details');text.append(el('strong',player.name||'Collector'));
+        const text=el('div',undefined,'winter-player-details');
+        const identity=el('span',undefined,'player-identity');
+        identity.append(el('strong',player.name,'player-name'));
+        if (player.supporter === true) {
+          const pill = el('span', undefined, 'supporter-pill');
+          const heart = el('span', '\u2661');
+          heart.setAttribute('aria-hidden', 'true');
+          pill.append(heart, document.createTextNode(' Supporter'));
+          pill.title = 'Supports NamjoonBot';
+          identity.append(pill);
+        }
+        text.append(identity);
         if(raffle&&Number.isFinite(player.win_chance)){const percent=player.win_chance*100;const label=percent>0&&percent<0.01?'<0.01':percent.toFixed(2);text.append(el('span',`${label}% chance of winning`,'winter-win-chance'));}
         row.append(text,el('span',`${Number(player.score).toLocaleString()} presents gifted`,'winter-gift-total'));section.append(row);
       }
@@ -79,35 +90,28 @@
     currentRoot = root;
     currentEvents = Array.isArray(events) ? events : [];
     const now = Date.now();
-    const visible = currentEvents.filter(event => {
-      if (!event || !Number.isFinite(Date.parse(event.starts_at))) return false;
-      const end = Date.parse(event.shop_ends_at);
-      return event.id===winter.id || !Number.isFinite(end) || end > now;
-    });
-    if (now<Date.parse(winter.starts_at) && !visible.some(event => event.id === winter.id || /winter wonderland/i.test(event.name || ''))) {
-      visible.push(winter);
-    }
+    const liveWinter = currentEvents.find(event => event &&
+      (event.id === winter.id || /winter wonderland/i.test(event.name || '')) &&
+      Number.isFinite(Date.parse(event.starts_at)));
+    const visible = liveWinter ? [liveWinter] : now < Date.parse(winter.shop_ends_at) ? [winter] : [];
     root.replaceChildren();
     nextTransition = Infinity;
-    visible.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
     for (const event of visible) {
       const starts = Date.parse(event.starts_at);
       const upcoming = starts > now;
       const earningEnd = Date.parse(event.earning_ends_at);
       const shopEnd = Date.parse(event.shop_ends_at);
-      const isWinter = event.id === winter.id || /winter wonderland/i.test(event.name || '');
       const spending = !upcoming && Number.isFinite(earningEnd) && now >= earningEnd;
       const box = el('article', undefined, 'live-event');
       box.dataset.state=upcoming?'upcoming':'active';
-      if (isWinter) box.dataset.season = 'winter';
-      else if (/halloween/i.test(event.name || '')) box.dataset.season = 'halloween';
+      box.dataset.season = 'winter';
       box.append(el('span', upcoming ? 'Next event' : event.challenge?.final ? 'Final results' : spending ? 'Earning ended' : 'Current event', 'event-phase'));
       const heading = el('div', undefined, 'event-title');
       const badge = el('img');
-      badge.src = event.badge || (isWinter ? winter.badge : '');
+      badge.src = event.badge || winter.badge;
       badge.alt = ''; badge.width = 64; badge.height = 64; badge.className = 'event-badge';
       badge.addEventListener('error', () => {
-        badge.replaceWith(el('span', isWinter ? '❄' : '✦', 'event-badge-fallback'));
+        badge.replaceWith(el('span', '❄', 'event-badge-fallback'));
       }, {once: true});
       if (badge.src) heading.append(badge);
       heading.append(el('strong', event.name)); box.append(heading);
@@ -129,8 +133,8 @@
       } else if (!event.challenge) {
         box.append(el('p', 'Winter Wonderland has begun. Event details will appear here when available.'));
       }
-      if (upcoming && isWinter) box.append(el('p', 'A new season is on its way. More event details coming soon.', 'event-preview-note'));
-      if (!upcoming && isWinter && event.challenge) winterChallenge(box,event.challenge);
+      if (upcoming) box.append(el('p', 'A new season is on its way. More event details coming soon.', 'event-preview-note'));
+      if (!upcoming && event.challenge) winterChallenge(box,event.challenge);
       root.append(box);
     }
     if(!visible.length)root.append(el('p','Event updates will appear here when available.'));
