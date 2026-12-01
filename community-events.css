@@ -16,7 +16,7 @@
 .live-event[data-season="winter"][data-state="active"] .event-countdown-label{margin-top:10px!important;margin-bottom:3px!important;font-size:11px!important;color:#9bb9cc!important}
 .live-event[data-season="winter"][data-state="active"] .event-countdown{font-size:20px!important;letter-spacing:.15px;margin-top:0!important}
 .live-event[data-season="winter"] .event-title strong{font-size:22px;letter-spacing:-.6px;font-family:'Space Grotesk',sans-serif}
-.winter-community{margin-top:14px;padding-top:12px;border-top:1px solid #bde7fa20}
+.winter-community{margin-top:14px;padding:12px 0 0;border-top:1px solid #bde7fa20}
 .winter-quest-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .winter-community h4{font-size:14px;font-weight:600;margin:0;letter-spacing:.1px;color:#e8f6fe}
 .winter-percent{border:1px solid #bde7fa33;background:#c9eeff0c;border-radius:7px;padding:5px 9px;color:#d7f2ff;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -27,14 +27,14 @@
 .live-event[data-season="winter"] .winter-community progress::-webkit-progress-value{background:linear-gradient(90deg,#4b91b4 0%,#86c9e7 55%,#d0f0ff 100%);border-radius:20px;box-shadow:inset 0 1px 0 #ffffff45}
 .live-event[data-season="winter"] .winter-community progress::-moz-progress-bar{background:linear-gradient(90deg,#4b91b4,#86c9e7 55%,#d0f0ff);border-radius:20px}
 .winter-range{font-size:11px!important;color:#9ebacc!important;line-height:1.7!important}
-.winter-prizes{margin:12px 0;border:1px solid #bde7fa24;border-radius:10px;background:#10233366;overflow:hidden}
+.winter-prizes{margin:12px 0;padding:0;border:1px solid #bde7fa24;border-radius:10px;background:#10233366;overflow:hidden}
 .winter-prizes summary{padding:9px 12px;cursor:pointer;font-size:12px;font-weight:600;color:#d5edfa;transition:background .2s}.winter-prizes summary:hover{background:#bde7fa09}
 .winter-prizes[open] summary{border-bottom:1px solid #bde7fa1c}
 .winter-prize-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
 .winter-milestone{padding:13px;border:1px solid #bde7fa18;border-radius:8px;background:#bde7fa04;min-width:0}
 .winter-milestone[data-unlocked="true"]{border-color:#a8def542;background:#a8def50a}
 .winter-milestone strong{font-size:11px;font-weight:600;color:#cfeeff}.winter-milestone p{font-size:11px!important;line-height:1.7!important;color:#bdd0dc!important;margin:7px 0!important}.winter-milestone small{font-size:10px;color:#91afc2;line-height:1.6}
-.winter-board{margin-top:12px}.winter-board h4{margin:0 0 7px;font-size:12px;letter-spacing:.4px}
+.winter-board{margin-top:12px;padding:0}.winter-board h4{margin:0 0 7px;font-size:12px;letter-spacing:.4px}
 .winter-player{display:flex;gap:8px;align-items:center;padding:5px 8px;margin:0 0 4px;border:1px solid #bde7fa17;border-radius:9px;background:#10223066;min-width:0}
 .winter-player[data-rank="1"]{border-color:#bce8ff40;background:linear-gradient(100deg,#9ad9fa12,#10223066)}
 .winter-player img{border-radius:50%;object-fit:cover;border:1px solid #c9efff26;flex-shrink:0}
