@@ -563,7 +563,7 @@ const apiBase = siteSettings.statsApiBase.replace(/\/$/,'');
 async function pollStats(token) {
   const controller = new AbortController();
   pollController = controller;
-  const timeout = setTimeout(() => controller.abort(),8000);
+  const timeout = setTimeout(() => controller.abort(),12000);
   try {
     const response = await fetch(apiBase + '/api/stats',{cache:'no-store',signal:controller.signal});
     if(!response.ok) throw new Error('Feed unavailable');
