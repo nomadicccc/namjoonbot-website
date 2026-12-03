@@ -15,26 +15,33 @@ function image(source,alt,cls){
  const src=safeImage(source);if(src)img.src=src;return img;
 }
 function artwork(item,label=item.name){
- const figure=el('figure',undefined,'art-tile'),button=el('button',undefined,'art-button');button.type='button';button.setAttribute('aria-label','Preview '+label);button.append(image(item.image,label));
+ const figure=el('figure',undefined,'art-tile');
+ if(!safeImage(item.image)){
+  figure.append(el('div','Artwork pending','art-button art-pending'),el('figcaption',label));return figure;
+ }
+ const button=el('button',undefined,'art-button');button.type='button';button.setAttribute('aria-label','Preview '+label);button.append(image(item.image,label));
  button.addEventListener('click',()=>{const preview=document.getElementById('art-preview');preview.src=safeImage(item.image);preview.alt=label;document.getElementById('art-caption').textContent=label;dialog.showModal();});
  figure.append(button,el('figcaption',label));return figure;
 }
 function section(title,note){const wrapper=el('section',undefined,'collection-section'),heading=el('div',undefined,'section-title');heading.append(el('h3',title));if(note)heading.append(el('small',note));wrapper.append(heading);return wrapper;}
 
-function contributorSection(event, pending){
+function contributorSection(event, pending, raffle=false){
  const section=el('section',undefined,'contributors');
  const heading=el('div',undefined,'section-title');
- heading.append(el('h3','Top 5 Contributors'));
- const players=(event.topContributors||[]).filter(player=>player.displayName?.trim()).slice(0,5);
+ const limit=raffle?3:(event.topContributorLimit||5);
+ const title=raffle?'Raffle Winners':'Top '+limit+' Contributors';
+ heading.append(el('h3',title));
+ const entries=raffle?event.raffleWinners:event.topContributors;
+ const players=(entries||[]).filter(player=>player.displayName?.trim()).slice(0,limit);
  const ready=!pending&&players.length>0;
  heading.append(el('small',ready?'Final standings':'Final standings pending'));
  section.append(heading);
- if(!ready){section.append(el('p','The top contributors will appear here once earning closes and the results are confirmed.','contributors-pending'));return section;}
- const board=el('ol',undefined,'contributors-board');
- board.setAttribute('aria-label','Final top five contributors');
+ if(!ready){section.append(el('p',raffle?'Raffle results will appear here once the draw is confirmed.':'The top contributors will appear here once earning closes and the results are confirmed.','contributors-pending'));return section;}
+ const board=el(raffle?'ul':'ol',undefined,'contributors-board');
+ board.setAttribute('aria-label',title);
  players.forEach((player,index)=>{
   const row=el('li',undefined,'contributor');
-  row.append(el('span','#'+(index+1),'contributor-rank'));
+  if(!raffle)row.append(el('span','#'+(index+1),'contributor-rank'));
   const name=player.displayName;
   const portrait=el('span',undefined,'contributor-avatar');
   const initials=el('span',Array.from(name)[0].toLocaleUpperCase(),'contributor-initial');
@@ -52,16 +59,18 @@ function contributorSection(event, pending){
 function render(event){
  const pending=!['spending','final'].includes(event.status),article=el('article',undefined,'event-detail');article.dataset.theme=event.theme||'default';
  const hero=el('div',undefined,'event-hero'),top=el('div',undefined,'hero-top');
- top.append(el('span',event.edition,'season-label'),el('span',event.status==='spending'?'Earning ended \u00b7 Shop open':pending?'Final results pending':'Archived','status-pill'));
+ top.append(el('span',event.edition,'season-label'),el('span',event.status==='draft'?'Archive preview':event.status==='spending'?'Earning ended \u00b7 Shop open':pending?'Final results pending':'Archived','status-pill'));
  const identity=el('div',undefined,'event-identity'),copy=el('div');copy.append(el('h2',event.name),el('p',event.description,'event-description'));identity.append(image(event.badge,event.edition+' badge','hero-badge'),copy);
  const dates=el('div',undefined,'event-dates');
  dates.append(el('span','Earning: '+date(event.startsAt)+' \u2013 '+date(event.earningEndsAt)+' \u00b7 KST'),el('span','Shop closes: '+date(event.shopEndsAt)+' \u00b7 KST'));
+ if(event.openingEndsAt)dates.append(el('span','Gift opening closes: '+date(event.openingEndsAt)+' \u00b7 KST'));
  hero.append(top,identity,dates);article.append(hero);
  const stats=el('dl',undefined,'stats'),days=Math.round((Date.parse(event.earningEndsAt)-Date.parse(event.startsAt))/86400000);
- for(const [label,value] of [['Earning Period',days+' days'],['Participants',pending?null:event.participants],['Candy Earned',pending?null:event.candyEarned],['Event Cards Collected',pending?null:event.cardsCollected]]){
+ const contribution=event.quest.action==='sent'?['Presents Sent',event.quest.total]:['Candy Earned',event.candyEarned];
+ for(const [label,value] of [['Earning Period',days+' days'],['Participants',pending?null:event.participants],[contribution[0],pending?null:contribution[1]],['Event Cards Collected',pending?null:event.cardsCollected]]){
   const item=el('div',undefined,'stat'),known=typeof value==='string'||present(value);item.append(el('dt',label),el('dd',known?(typeof value==='number'?number(value):value):(label==='Event Cards Collected'&&event.status==='spending'?'After shop closes':'Results pending'),known?'':'pending'));stats.append(item);
  }article.append(stats);
- if(event.status==='spending')article.append(el('p','Earning and leaderboard positions are final. Event cards collected will be confirmed after the 48-hour spending period ends.','quest-note'));
+ if(event.status==='spending')article.append(el('p','Earning and leaderboard positions are final. Event cards collected will be confirmed after the season closes.','quest-note'));
  const quest=el('section',undefined,'quest'),heading=el('div',undefined,'section-title');heading.append(el('h3',event.quest.name));
  const hasResults=!pending&&present(event.quest.total)&&present(event.quest.goal)&&event.quest.goal>0,percent=hasResults?event.quest.total/event.quest.goal*100:null;
  heading.append(el('span',hasResults?percent.toFixed(1)+'% complete':'Awaiting final total','quest-count'));quest.append(heading);
@@ -69,8 +78,9 @@ function render(event){
  else{const bar=el('div',undefined,'quest-pending');bar.setAttribute('aria-hidden','true');quest.append(bar);}
  const milestones=el('ul',undefined,'milestones');
  for(const milestone of event.quest.milestones||[]){const row=el('li');row.append(el('strong',(hasResults&&percent>=milestone.percent?'\u2713 ':'')+milestone.percent+'%'),el('span',milestone.reward));milestones.append(row);}
- quest.append(milestones,el('p',hasResults?number(event.quest.total)+' / '+number(event.quest.goal)+' '+event.quest.unit+' earned together.':'The final community total and completion percentage will be saved here after earning closes.','quest-note'));article.append(quest);
+ quest.append(milestones,el('p',hasResults?number(event.quest.total)+' / '+number(event.quest.goal)+' '+event.quest.unit+' '+(event.quest.action||'earned')+' together.':'The final community total and completion percentage will be saved here after earning closes.','quest-note'));article.append(quest);
  article.append(contributorSection(event,pending));
+ if(Object.hasOwn(event,'raffleWinners'))article.append(contributorSection(event,pending,true));
  const cards=section('The Photocards',event.cards.length+' members \u00b7 Event edition'),strip=el('div',undefined,'card-strip');strip.tabIndex=0;strip.setAttribute('role','region');strip.setAttribute('aria-label','Event photocard gallery, scroll for more');event.cards.forEach(card=>strip.append(artwork(card)));cards.append(strip);article.append(cards);
  const banners=section('Profile Banners','A little seasonal colour'),grid=el('div',undefined,'banners');event.banners.forEach(banner=>grid.append(artwork(banner)));banners.append(grid);article.append(banners);
  const extras=el('div',undefined,'extras'),titles=el('section',undefined,'extra-panel'),titleHeading=el('div',undefined,'section-title');titleHeading.append(el('h3','Titles & Badge'));titles.append(titleHeading);
@@ -79,7 +89,7 @@ function render(event){
  const frames=el('section',undefined,'extra-panel'),frameHeading=el('div',undefined,'section-title');frameHeading.append(el('h3','The Toploader'));frames.append(frameHeading);
  event.frames.forEach(frame=>{const row=el('div',undefined,'frame-showcase'),text=el('div');text.append(el('strong',frame.name),el('p','An exclusive finishing touch for your collection.'));row.append(artwork(frame),text);frames.append(row);});extras.append(titles,frames);article.append(extras);
  if(event.limitedCard){const card=event.limitedCard,limited=el('section',undefined,'limited');if(card.revealed&&safeImage(card.image))limited.append(artwork(card));else{const hidden=el('div',undefined,'unrevealed');hidden.setAttribute('aria-label','OT7 artwork not yet unveiled');hidden.append(el('span','\u2726'),el('small','Unrevealed'));limited.append(hidden);}
- const text=el('div');text.append(el('span','\u2726 Limited edition \u00b7 '+card.editionSize+' copies','edition-pill'),el('h4',card.name),el('p',card.revealed?'Exclusive Top 5 reward. Only '+card.editionSize+' copies available.':'A rare keepsake. Artwork will appear here after its official reveal.'));limited.append(text);article.append(limited);}
+ const text=el('div');text.append(el('span','\u2726 Limited edition \u00b7 '+card.editionSize+' copies','edition-pill'),el('h4',card.name),el('p',card.description||(card.revealed?'Exclusive Top 5 reward. Only '+card.editionSize+' copies available.':'A rare keepsake. Artwork will appear here after its official reveal.')));limited.append(text);article.append(limited);}
  article.append(el('p','A look back at what was available this season. Archive previews do not offer purchases or reward claims.','archive-footnote'));return article;
 }
 function renderCommunityQuest(entry){
@@ -152,8 +162,9 @@ function fromHash(){
 document.getElementById('art-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}});
 fetch('./event-archive.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw new Error('Archive unavailable');return response.json();}).then(data=>{
+ const draftId=new URLSearchParams(location.search).get('draft');
  entries=[
-  ...data.events.map(event=>({...event,category:'events'})),
+  ...data.events.filter(event=>event.status!=='draft'||event.id===draftId).map(event=>({...event,category:'events'})),
   ...(data.communityQuests||[]).map(quest=>({...quest,category:questCategory})),
  ].sort((a,b)=>Date.parse(b.startsAt)-Date.parse(a.startsAt));
  fromHash();

@@ -1,6 +1,66 @@
 {
   "events": [
     {
+      "id": "winter_2026",
+      "name": "Winter Wonderland",
+      "edition": "Winter 2026",
+      "theme": "winter",
+      "status": "draft",
+      "description": "A season of snow digging, festive gifting and Winter photocards.",
+      "badge": "https://cdn.discordapp.com/emojis/1558471904090914887.png?size=128&quality=lossless",
+      "startsAt": "2026-12-01T00:00:00+09:00",
+      "earningEndsAt": "2027-01-01T00:00:00+09:00",
+      "shopEndsAt": "2027-01-04T00:00:00+09:00",
+      "openingEndsAt": "2027-01-08T00:00:00+09:00",
+      "snapshotAt": null,
+      "participants": null,
+      "cardsCollected": null,
+      "quest": {
+        "name": "Winter Wonderland Community Quest",
+        "total": null,
+        "goal": 1500,
+        "unit": "presents",
+        "action": "sent",
+        "milestones": [
+          {"percent": 25, "reward": "10 Ice Shards, 3 Frost Crystals, Lucky Petal, 2,000 Bora Coins"},
+          {"percent": 50, "reward": "15 Ice Shards, 5 Frost Crystals, 5 presents, 150 Smeraldo Petals"},
+          {"percent": 75, "reward": "20 Ice Shards, 5 Frost Crystals, Frame Choice Voucher, 3,000 Bora Coins"},
+          {"percent": 100, "reward": "Winter photocard choice, 3 presents, 250 Smeraldo Petals, 5,000 Bora Coins"},
+          {"percent": 200, "reward": "75 Ice Shards, 25 Frost Crystals, 3 presents, Lucky Petal, 3,000 Bora Coins"},
+          {"percent": 300, "reward": "20 Ice Shards, 3 Frost Crystals, 3,000 Bora Coins"},
+          {"percent": 400, "reward": "25 Ice Shards, 4 Frost Crystals, Signature Scent"},
+          {"percent": 500, "reward": "Crystal Snow Winter frame"},
+          {"percent": 1000, "reward": "Mystery Mythical Reward"},
+          {"percent": 1500, "reward": "Signed Winter member card of your choice"}
+        ]
+      },
+      "topContributorLimit": 7,
+      "topContributors": null,
+      "raffleWinners": null,
+      "cards": [
+        {"name": "RM", "image": null},
+        {"name": "Jin", "image": null},
+        {"name": "SUGA", "image": null},
+        {"name": "j-hope", "image": null},
+        {"name": "Jimin", "image": null},
+        {"name": "V", "image": null},
+        {"name": "Jungkook", "image": null}
+      ],
+      "banners": [
+        {"name": "Frozen Fun", "image": null},
+        {"name": "Blue & Grey", "image": null}
+      ],
+      "titles": ["Crystal Snow", "Snow Flower", "Winter Ahead"],
+      "frames": [{"name": "Crystal Snow", "image": null}],
+      "limitedCard": {
+        "name": "OT7 · Winter Wonderland",
+        "editionSize": 10,
+        "description": "Seven signed copies for the top contributors and three unsigned copies for the raffle winners.",
+        "revealed": false,
+        "image": null
+      }
+    },
+    {
       "id": "halloween_2026",
       "name": "Like Animals",
       "edition": "Halloween 2026",

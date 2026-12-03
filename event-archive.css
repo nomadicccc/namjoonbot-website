@@ -30,3 +30,5 @@ main{padding:36px 40px 90px;min-width:0;outline:none}.event-detail{--accent:#d0b
 .community-recap .stat dd{margin-top:2px}
 .community-recap .quest{padding:14px;margin-bottom:16px}
 .community-recap .section-title{margin-bottom:9px}
+
+.art-pending{display:grid;place-items:center;min-height:66px;padding:8px;text-align:center;font-size:10px;color:var(--accent-muted);border:1px dashed var(--line);background:#ffffff03}.banners .art-pending{display:grid;padding:8px}
