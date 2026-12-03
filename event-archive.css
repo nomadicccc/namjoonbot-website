@@ -32,3 +32,38 @@ main{padding:36px 40px 90px;min-width:0;outline:none}.event-detail{--accent:#d0b
 .community-recap .section-title{margin-bottom:9px}
 
 .art-pending{display:grid;place-items:center;min-height:66px;padding:8px;text-align:center;font-size:10px;color:var(--accent-muted);border:1px dashed var(--line);background:#ffffff03}.banners .art-pending{display:grid;padding:8px}
+
+.event-detail[data-theme=winter] .limited {
+  border-color: #79c9f55e;
+  background: radial-gradient(ellipse at 0 100%, #3178ac45, transparent 70%), #141f30;
+}
+
+.event-detail[data-theme=winter] .unrevealed {
+  border-color: #79c9f55e;
+  background: repeating-linear-gradient(45deg, #a5deff12 0 1px, transparent 1px 8px), #1a2c40;
+  color: #bde6ff;
+}
+
+.event-detail[data-theme=winter] .edition-pill {
+  color: #d4f0ff;
+  border-color: #79c9f580;
+  background: #79c9f520;
+  box-shadow: 0 0 14px #79c9f52e;
+  animation: none;
+}
+
+.event-detail[data-theme=winter] .bonus-milestone {
+  align-items: baseline;
+  padding: 7px 9px;
+  border: 1px solid #eac67b65;
+  border-radius: 9px;
+  background: linear-gradient(120deg, #ffcf6a22, #9be8ff0d 54%, #dabfff18);
+  box-shadow: 0 0 12px #ffce621c;
+  color: #f4e7d0;
+}
+
+.event-detail[data-theme=winter] .bonus-milestone strong {
+  color: #ffe1a1;
+  text-shadow: 0 0 8px #ffd37973;
+  white-space: nowrap;
+}

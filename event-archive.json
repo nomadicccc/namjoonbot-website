@@ -22,36 +22,102 @@
         "unit": "presents",
         "action": "sent",
         "milestones": [
-          {"percent": 25, "reward": "10 Ice Shards, 3 Frost Crystals, Lucky Petal, 2,000 Bora Coins"},
-          {"percent": 50, "reward": "15 Ice Shards, 5 Frost Crystals, 5 presents, 150 Smeraldo Petals"},
-          {"percent": 75, "reward": "20 Ice Shards, 5 Frost Crystals, Frame Choice Voucher, 3,000 Bora Coins"},
-          {"percent": 100, "reward": "Winter photocard choice, 3 presents, 250 Smeraldo Petals, 5,000 Bora Coins"},
-          {"percent": 200, "reward": "75 Ice Shards, 25 Frost Crystals, 3 presents, Lucky Petal, 3,000 Bora Coins"},
-          {"percent": 300, "reward": "20 Ice Shards, 3 Frost Crystals, 3,000 Bora Coins"},
-          {"percent": 400, "reward": "25 Ice Shards, 4 Frost Crystals, Signature Scent"},
-          {"percent": 500, "reward": "Crystal Snow Winter frame"},
-          {"percent": 1000, "reward": "Mystery Mythical Reward"},
-          {"percent": 1500, "reward": "Signed Winter member card of your choice"}
+          {
+            "percent": 25,
+            "reward": "10 Ice Shards, 3 Frost Crystals, Lucky Petal, 2,000 Bora Coins"
+          },
+          {
+            "percent": 50,
+            "reward": "15 Ice Shards, 5 Frost Crystals, 5 presents, 150 Smeraldo Petals"
+          },
+          {
+            "percent": 75,
+            "reward": "20 Ice Shards, 5 Frost Crystals, Frame Choice Voucher, 3,000 Bora Coins"
+          },
+          {
+            "percent": 100,
+            "reward": "Winter photocard choice, 3 presents, 250 Smeraldo Petals, 5,000 Bora Coins"
+          },
+          {
+            "percent": 200,
+            "reward": "75 Ice Shards, 25 Frost Crystals, 3 presents, Lucky Petal, 3,000 Bora Coins"
+          },
+          {
+            "percent": 300,
+            "reward": "20 Ice Shards, 3 Frost Crystals, 3,000 Bora Coins"
+          },
+          {
+            "percent": 400,
+            "reward": "25 Ice Shards, 4 Frost Crystals, Signature Scent"
+          },
+          {
+            "percent": 500,
+            "reward": "Crystal Snow Winter frame"
+          },
+          {
+            "percent": 1000,
+            "reward": "Mystery Mythical Reward"
+          },
+          {
+            "percent": 1500,
+            "reward": "Signed Winter member card of your choice"
+          }
         ]
       },
       "topContributorLimit": 7,
       "topContributors": null,
       "raffleWinners": null,
       "cards": [
-        {"name": "RM", "image": null},
-        {"name": "Jin", "image": null},
-        {"name": "SUGA", "image": null},
-        {"name": "j-hope", "image": null},
-        {"name": "Jimin", "image": null},
-        {"name": "V", "image": null},
-        {"name": "Jungkook", "image": null}
+        {
+          "name": "RM",
+          "image": "./assets/event-archive/winter-2026/rm.webp"
+        },
+        {
+          "name": "Jin",
+          "image": "./assets/event-archive/winter-2026/jin.webp"
+        },
+        {
+          "name": "SUGA",
+          "image": "./assets/event-archive/winter-2026/suga.webp"
+        },
+        {
+          "name": "j-hope",
+          "image": "./assets/event-archive/winter-2026/jhope.webp"
+        },
+        {
+          "name": "Jimin",
+          "image": "./assets/event-archive/winter-2026/jimin.webp"
+        },
+        {
+          "name": "V",
+          "image": "./assets/event-archive/winter-2026/v.webp"
+        },
+        {
+          "name": "Jungkook",
+          "image": "./assets/event-archive/winter-2026/jungkook.webp"
+        }
       ],
       "banners": [
-        {"name": "Frozen Fun", "image": null},
-        {"name": "Blue & Grey", "image": null}
+        {
+          "name": "Frozen Fun",
+          "image": "./assets/event-archive/winter-2026/banner-1.webp"
+        },
+        {
+          "name": "Blue & Grey",
+          "image": "./assets/event-archive/winter-2026/banner-2.webp"
+        }
       ],
-      "titles": ["Crystal Snow", "Snow Flower", "Winter Ahead"],
-      "frames": [{"name": "Crystal Snow", "image": null}],
+      "titles": [
+        "Crystal Snow",
+        "Snow Flower",
+        "Winter Ahead"
+      ],
+      "frames": [
+        {
+          "name": "Crystal Snow",
+          "image": "./assets/event-archive/winter-2026/crystal-snow.webp"
+        }
+      ],
       "limitedCard": {
         "name": "OT7 · Winter Wonderland",
         "editionSize": 10,

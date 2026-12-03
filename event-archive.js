@@ -77,7 +77,14 @@ function render(event){
  if(hasResults){const bar=el('progress');bar.max=100;bar.value=Math.min(100,percent);bar.setAttribute('aria-label',event.name+' community quest completion');quest.append(bar);}
  else{const bar=el('div',undefined,'quest-pending');bar.setAttribute('aria-hidden','true');quest.append(bar);}
  const milestones=el('ul',undefined,'milestones');
- for(const milestone of event.quest.milestones||[]){const row=el('li');row.append(el('strong',(hasResults&&percent>=milestone.percent?'\u2713 ':'')+milestone.percent+'%'),el('span',milestone.reward));milestones.append(row);}
+ for(const milestone of event.quest.milestones||[]){
+  const bonus=event.theme==='winter'&&milestone.percent>100;
+  const reached=hasResults&&event.quest.total*100>=event.quest.goal*milestone.percent;
+  if(bonus&&event.status!=='draft'&&!reached)continue;
+  const row=el('li',undefined,bonus?'bonus-milestone':undefined);
+  row.append(el('strong',(reached?'\u2713 ':'')+milestone.percent+'%'),el('span',milestone.reward));
+  milestones.append(row);
+ }
  quest.append(milestones,el('p',hasResults?number(event.quest.total)+' / '+number(event.quest.goal)+' '+event.quest.unit+' '+(event.quest.action||'earned')+' together.':'The final community total and completion percentage will be saved here after earning closes.','quest-note'));article.append(quest);
  article.append(contributorSection(event,pending));
  if(Object.hasOwn(event,'raffleWinners'))article.append(contributorSection(event,pending,true));
