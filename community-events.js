@@ -52,7 +52,22 @@
         const row=el('div',undefined,'winter-player');
         if(!raffle)row.dataset.rank=String(index+1);
         if(!raffle) row.append(el('strong',`#${index+1}`,'winter-rank'));
-        if(/^https:\/\//.test(player.avatar||'')){const img=el('img');img.src=player.avatar;img.alt='';img.width=32;img.height=32;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();row.append(img);}
+        const discordAvatar = /^https:\/\//.test(player.avatar || '') ? player.avatar : null;
+        const apiBase = window.NAMJOON_SITE?.apiBase?.replace(/\/$/, '');
+        const profileAvatar = player.supporter === true && apiBase
+          && /^\/api\/leaderboard-media\/[a-f0-9]{64}$/.test(player.profile_avatar || '')
+          ? apiBase + player.profile_avatar : null;
+        if (profileAvatar || discordAvatar) {
+          const img = el('img');
+          img.alt = ''; img.width = 32; img.height = 32;
+          img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+          img.onerror = () => {
+            if (!profileAvatar || !discordAvatar || img.src === discordAvatar) img.remove();
+            else img.src = discordAvatar;
+          };
+          img.src = profileAvatar || discordAvatar;
+          row.append(img);
+        }
         const text=el('div',undefined,'winter-player-details');
         const identity=el('span',undefined,'player-identity');
         identity.append(el('strong',player.name,'player-name'));
