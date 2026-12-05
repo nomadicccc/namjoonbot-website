@@ -1,3 +1,3 @@
 window.NAMJOON_SITE = Object.freeze({
-  apiBase: 'https://api.namjoonbot.xyz'
+  apiBase: 'https://revelation-williams-named-alleged.trycloudflare.com'
 });
