@@ -184,7 +184,7 @@ select[hidden]{display:none!important}
 <article class="panel live-panel rankings-panel">
   <h3>Leaderboards</h3>
   <label for="board-category" class="small-label">Leaderboard category</label>
-  <select id="board-category" disabled><option value="coins">Coins earned</option><option value="packs">Packs opened</option><option value="unique">Unique cards collected</option><option value="mythicals">Mythicals pulled</option><option value="streak">Longest daily streak</option><option value="gifted">Cards gifted</option><option value="traded">Cards traded</option></select>
+  <select id="board-category" disabled><option value="coins">Coins earned</option><option value="packs">Packs opened</option><option value="unique">Unique cards collected</option><option value="mythicals">Mythicals pulled</option><option value="secret_mythicals_owned">Secret Mythicals owned</option><option value="streak">Longest daily streak</option><option value="gifted">Cards gifted</option><option value="traded">Cards traded</option></select>
   <label for="board-period" class="small-label">Time period</label>
   <select id="board-period" disabled><option value="lifetime">Lifetime</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select>
   <div id="live-board"><p>Loading rankings…</p></div>
@@ -299,7 +299,8 @@ function renderBoard() {
   boardPeriod.disabled = !periods?.['7d']?.[category] || !periods?.['30d']?.[category];
   if (boardPeriod.disabled) boardPeriod.value = 'lifetime';
   const period = boardPeriod.value;
-  const periodLabel = boardPeriod.options[boardPeriod.selectedIndex].textContent;
+  const periodLabel = category === 'secret_mythicals_owned'
+    ? 'Current ownership' : boardPeriod.options[boardPeriod.selectedIndex].textContent;
   const board = period === 'lifetime' ? latestStats.leaderboards[category] : periods[period][category];
   const signature = JSON.stringify([category,period,board]);
   if(signature === boardSignature) return;
