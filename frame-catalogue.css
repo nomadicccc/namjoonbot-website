@@ -1,0 +1,93 @@
+.frame-library {
+  color: #faf5ff;
+}
+
+.frame-library[data-frame-catalogue="home"] {
+  margin-block: 48px;
+}
+
+.frame-library-page {
+  width: min(1120px, calc(100% - 36px));
+  margin: 0 auto;
+  padding-block: clamp(28px, 6vw, 72px);
+  min-height: 65vh;
+}
+
+.frame-library-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.frame-library-heading :is(h1, h2) { margin: 0; }
+.frame-library-heading h1 { font-size: clamp(2.25rem, 6vw, 4rem); }
+.frame-library-heading a, .frame-back { color: #e3c8ff; }
+.frame-back { display: inline-block; margin-bottom: 1rem; }
+.frame-back[hidden] { display: none; }
+.frame-status { color: #d2bcdf; }
+.frame-art-unavailable { color: #d2bcdf; font-size: .875rem; }
+
+.frame-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: clamp(12px, 2vw, 22px);
+}
+
+.frame-collection, .frame-design {
+  display: block;
+  overflow: hidden;
+  border: 1px solid #443052;
+  border-radius: 18px;
+  background: #1e1628;
+  color: inherit;
+  text-decoration: none;
+}
+
+.frame-collection:hover, .frame-collection:focus-visible {
+  border-color: #c997f7;
+  color: #fff;
+}
+
+.frame-collection:focus-visible {
+  outline: 2px solid #e3c8ff;
+  outline-offset: 3px;
+}
+
+.frame-stack, .frame-stage {
+  display: grid;
+  place-items: center;
+  height: clamp(165px, 23vw, 260px);
+  background: radial-gradient(ellipse at 50% 65%, #382445, #1b1325 82%);
+}
+
+.frame-stack .frame-art {
+  grid-area: 1 / 1;
+  width: auto;
+  height: 69%;
+  border-radius: 9px;
+  background: linear-gradient(150deg, #342743, #1f172b);
+  box-shadow: 0 11px 25px #100918a6;
+}
+
+.frame-stack[data-count="3"] .frame-art:first-child {
+  transform: translateX(-66%) rotate(-14deg);
+}
+
+.frame-stack[data-count="3"] .frame-art:nth-child(2),
+.frame-stack[data-count="2"] .frame-art:first-child {
+  transform: translateX(66%) rotate(14deg);
+}
+
+.frame-stack[data-count="2"] .frame-art:last-child {
+  transform: translateX(-15%) rotate(-8deg);
+}
+
+.frame-caption { padding: 15px 18px 18px; }
+.frame-caption h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.frame-caption span, .frame-caption p { margin: 0; color: #d2bcdf; }
+.frame-caption code { display: inline-block; color: #e3c8ff; margin-bottom: 6px; overflow-wrap: anywhere; }
+.frame-design-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 195px), 1fr)); }
+.frame-stage .frame-art { width: auto; height: 86%; max-width: 90%; object-fit: contain; }
