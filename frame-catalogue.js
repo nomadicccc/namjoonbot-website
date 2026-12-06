@@ -51,6 +51,18 @@
     const caption = element('div', 'frame-caption');
     caption.append(element('h3', '', frame.name), element('code', '', frame.code),
       element('p', '', frame.description));
+    if (frame.static_image && frame.image) {
+      const toggle = element('button', 'btn', 'Preview Static');
+      const image = stage.querySelector('img');
+      let still = false;
+      toggle.type = 'button';
+      toggle.onclick = () => {
+        still = !still;
+        image.src = api + (still ? frame.static_image : frame.image);
+        toggle.textContent = still ? 'Preview Animation' : 'Preview Static';
+      };
+      caption.append(toggle);
+    }
     card.append(stage, caption);
     return card;
   }

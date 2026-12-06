@@ -98,7 +98,7 @@ async function showTopCollectors(card) {
   await load();
 }
 
-function openDetails(card,isInventory,source) {
+function openDetails(card,isInventory,source,setImage,urls) {
   if(!isInventory && catalogueSpoilerHidden(card)) {
     modalBody.replaceChildren(el('h2','Secret Mythical card'),el('p','Turn on “Show spoilers” above the catalogue to reveal discovered card names and artwork.'));
     modal.showModal();
@@ -115,6 +115,30 @@ function openDetails(card,isInventory,source) {
     if(card.birthday)info.append(el('p','Birthday variant · '+label(card.birthday)));
     info.append(el('p','Status: '+label(card.availability)+(card.favorite?' · Favourite':'')));
     const actions=el('div',undefined,'exchange-actions');
+    if(source && typeof card.frame_static==='boolean' && card.availability!=='market_listed' && card.availability!=='transaction_reserved'){
+      const motion=el('button',undefined,'btn'), feedback=el('p');
+      const updateLabel=()=>{motion.textContent=card.frame_static?'Animate Frame':'Use Static Frame';};
+      motion.type='button';feedback.setAttribute('role','status');updateLabel();
+      motion.onclick=async()=>{
+        motion.disabled=true;feedback.textContent='';
+        const activeToken=token;
+        try{
+          const data=await api('/api/me/card/'+encodeURIComponent(card.id)+'/frame-motion',{
+            method:'POST',body:{static:!card.frame_static},privateRequest:true
+          });
+          card.frame_static=data.frame_static;updateLabel();
+          const image=layout.querySelector('.card-preview-art img');
+          if(activeToken!==token)return;
+          const refreshed=await privateImage(card.image,urls);
+          if(activeToken!==token){URL.revokeObjectURL(refreshed);urls.delete(refreshed);return;}
+          setImage(refreshed);
+          image.src=refreshed;
+          feedback.textContent='Frame display saved.';
+        }catch(error){feedback.textContent=error.message;}
+        finally{motion.disabled=false;}
+      };
+      actions.append(motion,feedback);
+    }
     if(card.availability==='available'){
       for(const [name,key] of [['Sell This Card','sell'],['Offer for Trade','trade']]){
         const link=el('a',name,'btn');link.href='./market.html?'+key+'='+encodeURIComponent(card.id);actions.append(link);
@@ -131,7 +155,7 @@ function openDetails(card,isInventory,source) {
   }
   modal.showModal();
 }
-function cardTile(card,isInventory){
+function cardTile(card,isInventory,urls=imageURLs){
   if(!isInventory && catalogueSpoilerHidden(card)) {
     const article=el('article',undefined,'card catalogue-card spoiler-hidden');
     const button=el('button',undefined,'card-button');button.type='button';
@@ -154,7 +178,7 @@ function cardTile(card,isInventory){
   else info.append(el('p',fmt(card.printed)+' printed'),el('p',card.rarities.map(label).join(' · ')));
   let loadedSource=null;
   function setImage(src){loadedSource=src;const image=el('img');image.src=src;image.alt=card.name;image.draggable=false;image.loading='lazy';image.onerror=()=>{image.remove();art.append(el('span','Artwork unavailable','muted'));};art.replaceChildren(image);}
-  button.append(art,info);article.append(button);button.onclick=()=>openDetails(card,isInventory,loadedSource);
+  button.append(art,info);article.append(button);button.onclick=()=>openDetails(card,isInventory,loadedSource,setImage,urls);
   if(!isInventory && card.image)setImage(API+card.image);
   else if(!isInventory)art.append(el('span','Artwork unavailable','muted'));
   return {article,setImage,art};
@@ -222,7 +246,7 @@ async function renderProfile(data){
   const showcase=el('div',undefined,'grid showcase-grid');box.append(showcase);
   const entries=data.showcase || [];
   entries.forEach(card=>{
-    const tile=cardTile(card,true);showcase.append(tile.article);
+    const tile=cardTile(card,true,profileURLs);showcase.append(tile.article);
     privateImage(card.image,profileURLs).then(source=>{
       if(token===activeToken && tile.article.isConnected)tile.setImage(source);
       else {URL.revokeObjectURL(source);profileURLs.delete(source);}

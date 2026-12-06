@@ -15,11 +15,12 @@
     wrap.append(img);return wrap;
   }
   function valid(data){
-    return data && Array.isArray(data.packs) && data.packs.length > 0 && data.packs.length <= 3
+    const standing = data?.standing_frames ?? [];
+    return Array.isArray(standing) && data && Array.isArray(data.packs) && data.packs.length > 0 && data.packs.length <= 3
       && Number.isFinite(Date.parse(data.packs_reset_at)) && data.frame
       && Number.isFinite(Date.parse(data.frame.resets_at))
-      && [...data.packs,data.frame].every(item=>typeof item.name==='string' && /^\/api\/shop\/(packs|frames)\/[a-z0-9_]+\.webp$/.test(item.image) && Number.isSafeInteger(item.coin_cost) && item.coin_cost>=0)
-      && Number.isSafeInteger(data.frame.petal_cost) && data.frame.petal_cost>=0;
+      && [...data.packs,data.frame,...standing].every(item=>typeof item.name==='string' && /^\/api\/shop\/(packs|frames)\/[a-z0-9_]+\.webp$/.test(item.image) && Number.isSafeInteger(item.coin_cost) && item.coin_cost>=0)
+      && [data.frame,...standing].every(frame=>Number.isSafeInteger(frame.petal_cost) && frame.petal_cost>=0);
   }
   function render(data){
     const next=JSON.stringify(data);
@@ -32,9 +33,19 @@
       const link=node('a','View set →');link.href='./catalogue.html?set='+encodeURIComponent(pack.set);info.append(link);
       article.append(artwork(pack),info);packs.append(article);
     }
-    const frame=data.frame,article=node('article',undefined,'shop-item'),info=node('div');
-    info.append(node('h4',frame.name),node('p',number(frame.coin_cost)+' coins or '+number(frame.petal_cost)+' petals','shop-price'),node('p',frame.description,'shop-note'));
-    article.append(artwork(frame),info);document.getElementById('shop-frame').replaceChildren(article);
+    function frameOffer(frame){
+      const article=node('article',undefined,'shop-item'),info=node('div');
+      info.append(node('h4',frame.name),node('p',number(frame.coin_cost)+' coins or '+number(frame.petal_cost)+' petals','shop-price'),node('p',frame.description,'shop-note'));
+      article.append(artwork(frame),info);
+      return article;
+    }
+    document.getElementById('shop-frame').replaceChildren(frameOffer(data.frame));
+    const standing = document.getElementById('shop-standing');
+    if(standing){
+      const offers = data.standing_frames ?? [];
+      standing.hidden = !offers.length;
+      document.getElementById('shop-standing-frames').replaceChildren(...offers.map(frameOffer));
+    }
   }
   function clock(){
     if(!snapshot)return;
