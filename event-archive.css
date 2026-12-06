@@ -67,3 +67,10 @@ main{padding:36px 40px 90px;min-width:0;outline:none}.event-detail{--accent:#d0b
   text-shadow: 0 0 8px #ffd37973;
   white-space: nowrap;
 }
+
+.launch-recap .event-hero { margin-bottom: 28px; }
+.launch-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; margin: 0; }
+.launch-tasks div { background: #ffffff03; border: 1px solid var(--line); border-radius: 12px; padding: 15px; }
+.launch-tasks dt { color: var(--muted); font-size: .8rem; }
+.launch-tasks dd { color: var(--accent); margin: 5px 0 0; font-size: .95rem; font-weight: 600; }
+.launch-banner { max-width: 680px; }

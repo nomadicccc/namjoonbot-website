@@ -1,6 +1,38 @@
 {
   "events": [
     {
+      "id": "housewarming_2026",
+      "name": "Housewarming Party",
+      "edition": "September 2026 launch",
+      "status": "final",
+      "description": "NamjoonBot’s launch celebration welcomed players with a week of pack openings, daily claims and profile keepsakes.",
+      "badge": "https://cdn.discordapp.com/emojis/1548267955807330375.png?size=128&quality=lossless",
+      "startsAt": "2026-09-15T00:00:00+09:00",
+      "endsAt": "2026-09-22T00:00:00+09:00",
+      "tasks": [
+        {
+          "task": "Use any slash command during the event",
+          "reward": "Housewarming Party Badge"
+        },
+        {
+          "task": "Open 10 photocard packs",
+          "reward": "5 Lucky Petals, 3 Bias Bouquets and 1 Signature Scent"
+        },
+        {
+          "task": "Claim /daily twice",
+          "reward": "Housewarming Party profile banner"
+        },
+        {
+          "task": "Use a slash command on 3 different dates (KST)",
+          "reward": "아마 그곳이 mi casa profile title"
+        }
+      ],
+      "banner": {
+        "name": "Housewarming Party profile banner",
+        "image": "./assets/features/look-banner-housewarming_2026_banner.webp"
+      }
+    },
+    {
       "id": "winter_2026",
       "name": "Winter Wonderland",
       "edition": "Winter 2026",

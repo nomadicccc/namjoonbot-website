@@ -56,15 +56,35 @@ function contributorSection(event, pending, raffle=false){
  section.append(board);return section;
 }
 
+function renderLaunchRewards(event, article){
+ const tasks=section('Launch tasks & rewards'),list=el('dl',undefined,'launch-tasks');
+ event.tasks.forEach(({task,reward})=>{
+  const item=el('div');
+  item.append(el('dt',task),el('dd',reward));
+  list.append(item);
+ });
+ tasks.append(list);
+ const banner=section('Housewarming Party banner');
+ banner.classList.add('launch-banner');
+ banner.append(artwork(event.banner));
+ article.append(tasks,banner);
+ return article;
+}
+
 function render(event){
  const pending=!['spending','final'].includes(event.status),article=el('article',undefined,'event-detail');article.dataset.theme=event.theme||'default';
  const hero=el('div',undefined,'event-hero'),top=el('div',undefined,'hero-top');
  top.append(el('span',event.edition,'season-label'),el('span',event.status==='draft'?'Archive preview':event.status==='spending'?'Earning ended \u00b7 Shop open':pending?'Final results pending':'Archived','status-pill'));
  const identity=el('div',undefined,'event-identity'),copy=el('div');copy.append(el('h2',event.name),el('p',event.description,'event-description'));identity.append(image(event.badge,event.edition+' badge','hero-badge'),copy);
  const dates=el('div',undefined,'event-dates');
- dates.append(el('span','Earning: '+date(event.startsAt)+' \u2013 '+date(event.earningEndsAt)+' \u00b7 KST'),el('span','Shop closes: '+date(event.shopEndsAt)+' \u00b7 KST'));
+ if(event.tasks)dates.append(el('span',date(event.startsAt)+' \u2013 '+date(event.endsAt)+' \u00b7 KST'));
+ else dates.append(el('span','Earning: '+date(event.startsAt)+' \u2013 '+date(event.earningEndsAt)+' \u00b7 KST'),el('span','Shop closes: '+date(event.shopEndsAt)+' \u00b7 KST'));
  if(event.openingEndsAt)dates.append(el('span','Gift opening closes: '+date(event.openingEndsAt)+' \u00b7 KST'));
  hero.append(top,identity,dates);article.append(hero);
+ if(event.tasks){
+  article.classList.add('launch-recap');
+  return renderLaunchRewards(event,article);
+ }
  const stats=el('dl',undefined,'stats'),days=Math.round((Date.parse(event.earningEndsAt)-Date.parse(event.startsAt))/86400000);
  const contribution=event.quest.action==='sent'?['Presents Sent',event.quest.total]:['Candy Earned',event.candyEarned];
  for(const [label,value] of [['Earning Period',days+' days'],['Participants',pending?null:event.participants],[contribution[0],pending?null:contribution[1]],['Event Cards Collected',pending?null:event.cardsCollected]]){
