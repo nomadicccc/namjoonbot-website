@@ -16,6 +16,7 @@
   }
 
   function artwork(frame, decorative = false) {
+    const tile = element('div', 'frame-tile');
     const image = element('img', 'frame-art');
     image.src = api + frame.image;
     image.alt = decorative ? '' : frame.name + ' frame';
@@ -23,7 +24,8 @@
     image.decoding = 'async';
     image.width = 360;
     image.height = 540;
-    return image;
+    tile.append(image);
+    return tile;
   }
 
   function collectionCard(collection) {
