@@ -3,7 +3,8 @@
     {
       "id": "housewarming_2026",
       "name": "Housewarming Party",
-      "edition": "September 2026 launch",
+      "edition": "Official bot launch",
+      "theme": "housewarming",
       "status": "final",
       "description": "NamjoonBot’s launch celebration welcomed players with a week of pack openings, daily claims and profile keepsakes.",
       "badge": "https://cdn.discordapp.com/emojis/1548267955807330375.png?size=128&quality=lossless",

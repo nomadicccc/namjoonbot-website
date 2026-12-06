@@ -57,12 +57,6 @@ function contributorSection(event, pending, raffle=false){
 }
 
 function renderLaunchRewards(event, article){
- if(present(event.participants)){
-  const stats=el('dl',undefined,'stats'),item=el('div',undefined,'stat');
-  item.append(el('dt','Participants'),el('dd',number(event.participants)));
-  stats.append(item);
-  article.append(stats);
- }
  const tasks=section('Launch tasks & rewards'),list=el('dl',undefined,'launch-tasks');
  event.tasks.forEach(({task,reward})=>{
   const item=el('div');
@@ -70,10 +64,7 @@ function renderLaunchRewards(event, article){
   list.append(item);
  });
  tasks.append(list);
- const banner=section('Housewarming Party banner');
- banner.classList.add('launch-banner');
- banner.append(artwork(event.banner));
- article.append(tasks,banner);
+ article.append(tasks);
  return article;
 }
 
@@ -86,11 +77,21 @@ function render(event){
  if(event.tasks)dates.append(el('span',date(event.startsAt)+' \u2013 '+date(event.endsAt)+' \u00b7 KST'));
  else dates.append(el('span','Earning: '+date(event.startsAt)+' \u2013 '+date(event.earningEndsAt)+' \u00b7 KST'),el('span','Shop closes: '+date(event.shopEndsAt)+' \u00b7 KST'));
  if(event.openingEndsAt)dates.append(el('span','Gift opening closes: '+date(event.openingEndsAt)+' \u00b7 KST'));
- hero.append(top,identity,dates);article.append(hero);
  if(event.tasks){
   article.classList.add('launch-recap');
+  const layout=el('div',undefined,'launch-hero-layout'),overview=el('div',undefined,'launch-overview');
+  overview.append(identity,dates);
+  if(present(event.participants)){
+   const stats=el('dl',undefined,'launch-participants');
+   stats.append(el('dt','Participants'),el('dd',number(event.participants)));
+   overview.append(stats);
+  }
+  layout.append(overview,artwork(event.banner));
+  hero.append(top,layout);
+  article.append(hero);
   return renderLaunchRewards(event,article);
  }
+ hero.append(top,identity,dates);article.append(hero);
  const stats=el('dl',undefined,'stats'),days=Math.round((Date.parse(event.earningEndsAt)-Date.parse(event.startsAt))/86400000);
  const contribution=event.quest.action==='sent'?['Presents Sent',event.quest.total]:['Candy Earned',event.candyEarned];
  for(const [label,value] of [['Earning Period',days+' days'],['Participants',pending?null:event.participants],[contribution[0],pending?null:contribution[1]],['Event Cards Collected',pending?null:event.cardsCollected]]){
@@ -173,7 +174,8 @@ function fromHash(){
  if(list.dataset.category!==category){
   list.dataset.category=category;
   list.replaceChildren();
-  visible.forEach(entry=>{
+  const ordered=category==='events'?[...visible].sort((a,b)=>Number(b.theme==='housewarming')-Number(a.theme==='housewarming')):visible;
+  ordered.forEach(entry=>{
    const link=el('a',undefined,'event-pill');
    link.href='#'+encodeURIComponent(entry.id);
    link.dataset.entry=entry.id;

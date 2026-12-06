@@ -68,9 +68,26 @@ main{padding:36px 40px 90px;min-width:0;outline:none}.event-detail{--accent:#d0b
   white-space: nowrap;
 }
 
+.event-pill[data-theme=housewarming] { --accent: #ffc2e4; --wash: #542747; }
+.event-detail[data-theme=housewarming] { --accent: #ffc2e4; --accent-muted: #e4b6d1; --wash: #49243e; --deep: #211522; }
 .launch-recap .event-hero { margin-bottom: 28px; }
-.launch-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; margin: 0; }
-.launch-tasks div { background: #ffffff03; border: 1px solid var(--line); border-radius: 12px; padding: 15px; }
-.launch-tasks dt { color: var(--muted); font-size: .8rem; }
-.launch-tasks dd { color: var(--accent); margin: 5px 0 0; font-size: .95rem; font-weight: 600; }
-.launch-banner { max-width: 680px; }
+.launch-hero-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(22px, 4vw, 44px); align-items: center; }
+.launch-recap .event-identity { gap: 14px; }
+.launch-recap .hero-badge { width: 52px; height: 52px; }
+.launch-recap .event-description { font-size: .875rem; }
+.launch-recap .event-dates { margin-top: 17px; padding-top: 13px; }
+.launch-recap .art-button { border: 1px solid #ffc2e43d; border-radius: 12px; }
+.launch-recap figcaption { color: var(--accent-muted); }
+.launch-participants { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 9px; margin: 15px 0 0; padding: 4px 11px; border: 1px solid #ffc2e444; border-radius: 999px; }
+.launch-participants dt { color: var(--accent-muted); font-size: .75rem; }
+.launch-participants dd { margin: 0; color: var(--accent); font: 700 1rem 'Space Grotesk', sans-serif; }
+.launch-tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.launch-tasks div { padding: 17px 18px; border: 1px solid #ffc2e425; border-radius: 12px; background: linear-gradient(115deg, #321f32, #201824); }
+.launch-tasks dt { color: var(--muted); font-size: .86rem; }
+.launch-tasks dd { color: var(--accent); margin: 5px 0 0; font: 600 1rem/1.4 'Space Grotesk', sans-serif; }
+@media (max-width: 960px) {
+ .launch-hero-layout { grid-template-columns: 1fr; gap: 20px; }
+}
+@media (max-width: 560px) {
+ .launch-tasks { grid-template-columns: 1fr; }
+}
