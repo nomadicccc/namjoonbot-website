@@ -36,8 +36,7 @@
     stack.append(...preview.map(frame => artwork(frame, true)));
     if (!preview.length) stack.append(element('span', 'frame-art-unavailable', 'No artwork preview'));
     const caption = element('div', 'frame-caption');
-    caption.append(element('h3', '', collection.name), element('span', '',
-      collection.frames.length + (collection.frames.length === 1 ? ' frame' : ' frames')));
+    caption.append(element('h3', '', collection.name));
     link.append(stack, caption);
     return link;
   }
@@ -59,7 +58,8 @@
       if (!api) throw Error('Missing API');
       const response = await fetch(api + '/api/frame-catalogue', { credentials: 'omit' });
       if (!response.ok) throw Error('Could not load frame catalogue');
-      const { collections } = await response.json();
+      const payload = await response.json();
+      const collections = payload.collections.filter(collection => collection.name !== 'Retired frames');
       const requested = home ? null : new URLSearchParams(location.search).get('collection');
       if (requested !== null) {
         const selected = collections.find(collection => collection.name === requested);
