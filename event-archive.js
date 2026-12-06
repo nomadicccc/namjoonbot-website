@@ -57,6 +57,12 @@ function contributorSection(event, pending, raffle=false){
 }
 
 function renderLaunchRewards(event, article){
+ if(present(event.participants)){
+  const stats=el('dl',undefined,'stats'),item=el('div',undefined,'stat');
+  item.append(el('dt','Participants'),el('dd',number(event.participants)));
+  stats.append(item);
+  article.append(stats);
+ }
  const tasks=section('Launch tasks & rewards'),list=el('dl',undefined,'launch-tasks');
  event.tasks.forEach(({task,reward})=>{
   const item=el('div');
