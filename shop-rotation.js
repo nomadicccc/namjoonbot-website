@@ -15,12 +15,12 @@
     wrap.append(img);return wrap;
   }
   function valid(data){
-    const standing = data?.standing_frames ?? [];
-    return Array.isArray(standing) && data && Array.isArray(data.packs) && data.packs.length > 0 && data.packs.length <= 3
-      && Number.isFinite(Date.parse(data.packs_reset_at)) && data.frame
-      && Number.isFinite(Date.parse(data.frame.resets_at))
-      && [...data.packs,data.frame,...standing].every(item=>typeof item.name==='string' && /^\/api\/shop\/(packs|frames)\/[a-z0-9_]+\.webp$/.test(item.image) && Number.isSafeInteger(item.coin_cost) && item.coin_cost>=0)
-      && [data.frame,...standing].every(frame=>Number.isSafeInteger(frame.petal_cost) && frame.petal_cost>=0);
+    return Array.isArray(data?.packs) && data.packs.length > 0 && data.packs.length <= 3
+      && Number.isFinite(Date.parse(data.packs_reset_at))
+      && Number.isFinite(Date.parse(data.frame?.resets_at))
+      && data.animated_frame?.resets_at === data.frame.resets_at
+      && [...data.packs,data.frame,data.animated_frame].every(item=>typeof item.name==='string' && /^\/api\/shop\/(packs|frames)\/[a-z0-9_]+\.webp$/.test(item.image) && Number.isSafeInteger(item.coin_cost) && item.coin_cost>=0)
+      && [data.frame,data.animated_frame].every(frame=>Number.isSafeInteger(frame.petal_cost) && frame.petal_cost>=0);
   }
   function render(data){
     const next=JSON.stringify(data);
@@ -33,19 +33,16 @@
       const link=node('a','View set →');link.href='./catalogue.html?set='+encodeURIComponent(pack.set);info.append(link);
       article.append(artwork(pack),info);packs.append(article);
     }
-    function frameOffer(frame){
+    function frameOffer(frame,type){
       const article=node('article',undefined,'shop-item'),info=node('div');
-      info.append(node('h4',frame.name),node('p',number(frame.coin_cost)+' coins or '+number(frame.petal_cost)+' petals','shop-price'),node('p',frame.description,'shop-note'));
+      info.append(node('p',type,'frame-type'),node('h3',frame.name),node('p',number(frame.coin_cost)+' coins or '+number(frame.petal_cost)+' petals','shop-price'),node('p',frame.description,'shop-note'));
       article.append(artwork(frame),info);
       return article;
     }
-    document.getElementById('shop-frame').replaceChildren(frameOffer(data.frame));
-    const standing = document.getElementById('shop-standing');
-    if(standing){
-      const offers = data.standing_frames ?? [];
-      standing.hidden = !offers.length;
-      document.getElementById('shop-standing-frames').replaceChildren(...offers.map(frameOffer));
-    }
+    document.getElementById('shop-frame').replaceChildren(
+      frameOffer(data.frame,'Static'),
+      frameOffer(data.animated_frame,'Animated')
+    );
   }
   function clock(){
     if(!snapshot)return;
@@ -58,8 +55,11 @@
       target.title='Resets '+new Date(end).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
     }
     // Never present expired artwork and prices as the current rotation.
-    if(Date.parse(snapshot.packs_reset_at)<=Date.now() || Date.parse(snapshot.frame.resets_at)<=Date.now()){
-      document.getElementById('shop-packs').replaceChildren();document.getElementById('shop-frame').replaceChildren();
+    const packsExpired=Date.parse(snapshot.packs_reset_at)<=Date.now();
+    const framesExpired=Date.parse(snapshot.frame.resets_at)<=Date.now();
+    if(packsExpired)document.getElementById('shop-packs').replaceChildren();
+    if(framesExpired)document.getElementById('shop-frame').replaceChildren();
+    if(packsExpired || framesExpired){
       signature='';status.textContent='The shop is refreshing. Checking the current rotation…';
     }
   }
