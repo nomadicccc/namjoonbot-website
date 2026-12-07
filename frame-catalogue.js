@@ -83,6 +83,8 @@
           return;
         }
         root.querySelector('h1').textContent = selected.name;
+        const credit = root.querySelector('[data-bt21-credit]');
+        if (credit) credit.hidden = selected.name !== 'BT21';
         document.title = selected.name + ' frames — NamjoonBot';
         grid.classList.add('frame-design-grid');
         grid.replaceChildren(...selected.frames.map(frameCard));
