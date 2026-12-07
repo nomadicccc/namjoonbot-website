@@ -14,6 +14,11 @@
 <main class="frame-library frame-library-page" data-frame-catalogue="page" id="main">
   <a class="frame-back" href="./frames.html" hidden>&larr; All frame collections</a>
   <div class="frame-library-heading"><div><h1>Frame catalogue</h1><p class="shop-note" data-bt21-credit hidden>Designed by funghetta</p></div><a href="./catalogue.html">Card catalogue &rarr;</a></div>
+  <script>
+    if (new URLSearchParams(location.search).get('collection') === 'BT21') {
+      document.querySelector('[data-bt21-credit]').hidden = false;
+    }
+  </script>
   <p class="frame-status" role="status">Loading frame collections&hellip;</p>
   <div class="frame-grid"></div>
 </main>
