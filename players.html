@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Player profiles · NamjoonBot</title>
+  <link rel="stylesheet" href="./collection.css">
+  <style>.player-showcase-art{display:block;width:100%;aspect-ratio:797/1299;object-fit:contain}</style>
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="./community.html">← Community</a> · <a href="./account.html#profile">My profile</a></p>
+    <h1>Player profiles</h1>
+    <p id="player-signin" hidden>To browse profiles, <a href="./account.html">sign in with Discord</a> and return here.</p>
+    <form id="player-search" class="toolbar" hidden>
+      <label>Find a player <input name="name" type="search" minlength="2" maxlength="100" required></label>
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <p id="player-status" role="status"></p>
+    <ul id="player-results"></ul>
+    <section id="player-profile" class="panel" aria-label="Player profile" hidden></section>
+  </main>
+  <script src="./site-config.js"></script>
+  <script src="./players.js"></script>
+</body>
+</html>
