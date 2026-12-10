@@ -90,7 +90,7 @@
     const cards = element('div', undefined, 'grid showcase-grid');
     for (const card of data.showcase) {
       const tile = element('article', undefined, 'panel');
-      tile.append(artwork(card.image, card.name, 'profile-banner', signal),
+      tile.append(artwork(card.image, card.name, 'player-showcase-art', signal),
         element('h4', card.name), element('p', `${card.rarity.replaceAll('_', ' ')} · #${card.serial}`, 'muted'));
       cards.append(tile);
     }
