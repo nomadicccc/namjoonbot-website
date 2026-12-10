@@ -84,9 +84,7 @@ async function showTopCollectors(card) {
       for(const [index,collector] of data.collectors.entries()){
         const row=el('li'),rank=el('span',String(index+1).padStart(2,'0'),'collector-rank'),identity=el('div',undefined,'collector-identity');
         if(collector.avatar){const avatar=el('img');avatar.src=collector.avatar;avatar.alt='';avatar.loading='lazy';avatar.className='collector-avatar';avatar.onerror=()=>avatar.remove();row.append(avatar);}
-        const name=el(collector.profile_id ? 'a' : 'span',collector.name,'collector-name');
-        if(collector.profile_id)name.href='./players.html?id='+encodeURIComponent(collector.profile_id);
-        identity.append(name);
+        identity.append(el('span',collector.name,'collector-name'));
         if(collector.supporter)identity.append(el('span','♡ Supporter','collector-supporter'));
         row.prepend(rank);row.append(identity,el('span',fmt(collector.copies)+(collector.copies===1?' copy':' copies'),'collector-count'));list.append(row);
       }
@@ -231,22 +229,6 @@ async function renderProfile(data){
   clearURLs(profileURLs);const box=$('profile');box.replaceChildren();
   if(!data.exists){box.append(el('h2','No player profile yet.'),el('p','Use /profile in a Discord server with NamjoonBot to start your account. Then refresh this page.','muted'));return;}
   const activeToken=token;
-  if(typeof data.profile_sharing==='boolean'){
-    const sharing=el('label',undefined,'check-label'),toggle=el('input'),message=el('p',undefined,'muted');
-    toggle.type='checkbox';toggle.checked=data.profile_sharing;message.setAttribute('role','status');
-    sharing.append(toggle,' Share my profile with signed-in players');
-    const browse=el('a','Find players');browse.href='./players.html';
-    box.append(sharing,el('p','Sharing includes your collection stats and showcase cards. You can turn it off anytime.','muted'),browse,message);
-    toggle.addEventListener('change',async()=>{
-      toggle.disabled=true;
-      try{
-        const result=await api('/api/me/profile-sharing',{method:'POST',body:{enabled:toggle.checked},privateRequest:true});
-        data.profile_sharing=result.enabled;toggle.checked=result.enabled;
-        message.textContent=result.enabled?'Your profile is now discoverable.':'Your profile is private.';
-      }catch(error){toggle.checked=data.profile_sharing;message.textContent=error.message;}
-      finally{toggle.disabled=false;}
-    });
-  }
   if(data.banner){const image=el('img');image.className='profile-banner';image.alt='Your equipped profile banner';box.append(image);try{const source=await privateImage(data.banner,profileURLs);if(token!==activeToken){URL.revokeObjectURL(source);profileURLs.delete(source);return;}image.src=source;}catch{image.remove();}}
   const identity=el('div',undefined,'identity'),portrait=el('div',data.player.name.slice(0,1),'avatar');
   const text=el('div');text.append(el('h2',data.player.name),el('div',data.titles.join(' · '),'titles'));identity.append(portrait,text);box.append(identity);
