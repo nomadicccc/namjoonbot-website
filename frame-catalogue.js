@@ -28,9 +28,9 @@
     return tile;
   }
 
-  function collectionCard(collection) {
+  function collectionCard(collection, params = { collection: collection.name }) {
     const link = element('a', 'frame-collection');
-    link.href = './frames.html?' + new URLSearchParams({ collection: collection.name });
+    link.href = './frames.html?' + new URLSearchParams(params);
     const stack = element('div', 'frame-stack');
     const preview = collection.frames.filter(frame => frame.image).slice(0, 3);
     stack.setAttribute('aria-hidden', 'true');
@@ -73,11 +73,41 @@
       const response = await fetch(api + '/api/frame-catalogue', { credentials: 'omit' });
       if (!response.ok) throw Error('Could not load frame catalogue');
       const payload = await response.json();
-      const collections = payload.collections.filter(collection => collection.name !== 'Retired frames');
-      const requested = home ? null : new URLSearchParams(location.search).get('collection');
-      if (requested !== null) {
-        const selected = collections.find(collection => collection.name === requested);
+      const collections = [];
+      const animated = new Map();
+      for (const collection of payload.collections) {
+        if (collection.name === 'Retired frames') continue;
+        const staticFrames = [];
+        for (const frame of collection.frames) {
+          if (!frame.static_image) {
+            staticFrames.push(frame);
+            continue;
+          }
+          const name = frame.animated_collection || (collection.name === 'Animated' ? frame.name : collection.name);
+          if (!animated.has(name)) animated.set(name, { name, frames: [] });
+          animated.get(name).frames.push(frame);
+        }
+        if (staticFrames.length) collections.push({ name: collection.name, frames: staticFrames });
+      }
+      const params = new URLSearchParams(location.search);
+      const requested = home ? null : params.get('collection');
+      const legacyAnimated = !params.has('section') && requested === 'Animated';
+      const animatedSection = !home && (params.get('section') === 'animated' || legacyAnimated);
+      if (animatedSection && (requested === null || legacyAnimated)) {
         root.querySelector('.frame-back').hidden = false;
+        root.querySelector('h1').textContent = 'Animated Frames';
+        document.title = 'Animated Frames — NamjoonBot';
+        grid.replaceChildren(...[...animated.values()]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(collection => collectionCard(collection, { section: 'animated', collection: collection.name })));
+      } else if (requested !== null) {
+        const selected = animatedSection ? animated.get(requested) : collections.find(collection => collection.name === requested);
+        const back = root.querySelector('.frame-back');
+        back.hidden = false;
+        if (animatedSection) {
+          back.href = './frames.html?section=animated';
+          back.textContent = '← Animated Frames';
+        }
         if (!selected) {
           status.textContent = 'This collection is unavailable.';
           return;
@@ -93,10 +123,15 @@
           ...featured.map(name => collections.find(collection => collection.name === name)).filter(Boolean),
           ...collections.filter(collection => !featured.includes(collection.name)),
         ];
-        grid.replaceChildren(...(home ? ordered.slice(0, 3) : ordered).map(collectionCard));
+        const tiles = (home ? ordered.slice(0, 3) : ordered).map(collection => collectionCard(collection));
+        if (!home && animated.size) {
+          const frames = [...animated.values()].flatMap(collection => collection.frames.slice(0, 1));
+          tiles.push(collectionCard({ name: 'Animated Frames', frames }, { section: 'animated' }));
+        }
+        grid.replaceChildren(...tiles);
       }
       status.hidden = grid.hasChildNodes();
-      status.textContent = status.hidden ? '' : 'No frames are available yet.';
+      status.textContent = status.hidden ? '' : animatedSection ? 'No animated frames are available yet.' : 'No frames are available yet.';
     } catch {
       status.textContent = 'Frame collections are temporarily unavailable.';
     }
