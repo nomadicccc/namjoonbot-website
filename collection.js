@@ -7,6 +7,8 @@ const modal = document.getElementById('card-modal');
 const modalBody = document.getElementById('modal-body');
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString('en-GB');
+const isStaffCard = card => card.staff || card.set === "staff_exclusives";
+const rarityLabel = (card, rarity) => isStaffCard(card) ? "Staff" : label(rarity);
 const label = text => String(text || '').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
 let allCards = [], currentPage = 1, pages = 1, view = 'profile';
 let requestVersion = 0, inventoryLoaded = false, profileData = null;
@@ -109,7 +111,7 @@ function openDetails(card,isInventory,source,setImage,urls) {
   if(!source)layout.classList.add('without-art');
   if(source){const image=el('img');image.src=source;image.alt=card.name;image.draggable=false;const stage=el('div',undefined,'card-preview-art'+(isInventory?' interactive-card-stage':''));if(isInventory)applyRarity(stage,card.rarity);stage.append(image);layout.prepend(stage);}
   if(isInventory){
-    info.append(el('p',label(card.rarity)+' · Print #'+fmt(card.serial)+' / '+fmt(card.printed)));
+    info.append(el('p',rarityLabel(card,card.rarity)+' · Print #'+fmt(card.serial)+' / '+fmt(card.printed)));
     info.append(el('p',card.code));
     if(card.signed)info.append(el('p','Signed by '+label(card.signed)));
     if(card.birthday)info.append(el('p','Birthday variant · '+label(card.birthday)));
@@ -146,10 +148,10 @@ function openDetails(card,isInventory,source,setImage,urls) {
     }
     const marketLink=el('a','Browse Market','btn');marketLink.href='./market.html';actions.append(marketLink);info.append(actions);
   } else {
-    info.append(el('p',label(card.set)+' · '+label(card.type)+' · '+fmt(card.printed)+' printed across all variants'));
+    info.append(el('p',isStaffCard(card)?'Staff Exclusive · '+fmt(card.printed)+' printed':label(card.set)+' · '+label(card.type)+' · '+fmt(card.printed)+' printed across all variants'));
     const list=el('div',undefined,'rarity-list');
-    card.rarities.forEach(rarity=>list.append(el('span',label(rarity)+' · '+fmt(card.printed_by_rarity[rarity] || 0)+' printed','tag')));
-    info.append(list,el('p','Artwork preview. Borders and variant details depend on the rarity and card you pull.'));
+    card.rarities.forEach(rarity=>list.append(el('span',rarityLabel(card,rarity)+' · '+fmt(card.printed_by_rarity[rarity] || 0)+' printed','tag')));
+    info.append(list,el('p',isStaffCard(card)?'Available '+card.availability?.starts_on+' – '+card.availability?.ends_on+' (KST).':'Artwork preview. Borders and variant details depend on the rarity and card you pull.'));
     const actions=el('div',undefined,'exchange-actions'),wanted=el('a','Create Wanted Request','btn');wanted.href='./market.html?wanted='+encodeURIComponent(card.id);actions.append(wanted);info.append(actions);
     void showTopCollectors(card);
   }
@@ -169,13 +171,13 @@ function cardTile(card,isInventory,urls=imageURLs){
     button.onclick=()=>openDetails(card,false,null);
     return {article,art,setImage:()=>{}};
   }
-  const article=el('article',undefined,'card'+(isInventory?'':' catalogue-card'));
+  const article=el('article',undefined,'card'+(isInventory?'':' catalogue-card'));if(isStaffCard(card))article.classList.add('staff-card');
   const button=el('button',undefined,'card-button');button.type='button';button.setAttribute('aria-label','View '+card.name);
   const art=imagePlaceholder(),info=el('div',undefined,'card-info');
   if(isInventory){applyRarity(article,card.rarity);applyRarity(art,card.rarity);}
-  info.append(el('span',isInventory?label(card.rarity):label(card.set),'tag'),el('h3',card.name));
+  info.append(el('span',isStaffCard(card)?'Staff':isInventory?rarityLabel(card,card.rarity):label(card.set),'tag'),el('h3',card.name));
   if(isInventory){info.append(el('p','Print #'+fmt(card.serial)+' / '+fmt(card.printed)),el('p',card.code,'code'));if(card.signed || card.birthday)info.append(el('p',[card.signed?'Signed':'',card.birthday?'Birthday':''].filter(Boolean).join(' · ')));}
-  else info.append(el('p',fmt(card.printed)+' printed'),el('p',card.rarities.map(label).join(' · ')));
+  else info.append(el('p',fmt(card.printed)+' printed'),el('p',card.rarities.map(rarity=>rarityLabel(card,rarity)).join(' · ')));
   let loadedSource=null;
   function setImage(src){loadedSource=src;const image=el('img');image.src=src;image.alt=card.name;image.draggable=false;image.loading='lazy';image.onerror=()=>{image.remove();art.append(el('span','Artwork unavailable','muted'));};art.replaceChildren(image);}
   button.append(art,info);article.append(button);button.onclick=()=>openDetails(card,isInventory,loadedSource,setImage,urls);
