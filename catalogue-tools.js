@@ -13,11 +13,52 @@
   const hasURLFilters = [...Object.keys(fields),'page'].some(key => initialURL.searchParams.has(key));
   if(hasURLFilters) initial = Object.fromEntries(initialURL.searchParams);
   else { try { initial = JSON.parse(sessionStorage.getItem(storageKey) || '{}') || {}; } catch {} }
+  // The select and API continue to use immutable set IDs. Public catalogue
+  // links can use friendly titles instead, and old ID-based links still work.
+  const knownSetSlugs = new Map([['pack_3775d7edf01e4b6197ed013f094e08e1','runway']]);
+  const portalSet = /^pack_[a-f0-9-]{32,36}$/i;
+  function slugify(value){
+    return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
+      .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  }
+  function setAliases(){
+    const options=[...document.getElementById('set').options];
+    const aliases=new Map(), reserved=new Set(options.map(o=>o.value));
+    const candidates=new Map();
+    for(const option of options){
+      const id=option.value;
+      if(!portalSet.test(id))continue;
+      const candidate=knownSetSlugs.get(id) || slugify(option.textContent);
+      if(!candidate || candidate===slugify(id))continue;
+      if(!candidates.has(candidate))candidates.set(candidate,[]);
+      candidates.get(candidate).push(id);
+    }
+    // Keep a known published URL stable even if another title is identical.
+    for(const [id,slug] of knownSetSlugs){
+      if(reserved.has(id) && !reserved.has(slug)){aliases.set(id,slug);reserved.add(slug);}
+    }
+    for(const [slug,ids] of candidates){
+      for(const id of ids){
+        if(aliases.has(id))continue;
+        let alias=slug;
+        if(ids.length>1 || reserved.has(alias))alias=slug+'-'+id.slice(5).replaceAll('-','').slice(0,8);
+        if(reserved.has(alias))alias=slug+'-'+id.slice(5);
+        if(!reserved.has(alias)){aliases.set(id,alias);reserved.add(alias);}
+      }
+    }
+    return aliases;
+  }
+  function resolveSet(value){
+    const options=[...document.getElementById('set').options];
+    if(options.some(option=>option.value===value))return value;
+    return [...setAliases()].find(([,slug])=>slug===value)?.[0] || 'all';
+  }
   function restore(values){
     for(const [key,id] of Object.entries(fields)){
       const input = document.getElementById(id);
       const value = typeof values[key] === 'string' ? values[key] : key === 'q' ? '' : 'all';
       if(key === 'q') input.value = value.slice(0,100);
+      else if(key === 'set') input.value = resolveSet(value);
       else input.value = [...input.options].some(option => option.value === value) ? value : 'all';
     }
     const requested = Number(values.page);
@@ -31,7 +72,7 @@
     const url = new URL(location.href);
     for(const key of [...Object.keys(fields),'page']) url.searchParams.delete(key);
     for(const [key,value] of Object.entries(values)){
-      if(key === 'page' ? value > 1 : value && value !== 'all') url.searchParams.set(key,String(value));
+      if(key === 'page' ? value > 1 : value && value !== 'all') url.searchParams.set(key,String(key === 'set' ? setAliases().get(value) || value : value));
     }
     try { history.replaceState(history.state,'',url); } catch {}
     try { sessionStorage.setItem(storageKey,JSON.stringify(values)); } catch {}
@@ -60,7 +101,7 @@
     // Set options arrive from the API; restore their value only after that load.
     if(!restoredSets){
       const input = document.getElementById('set');
-      if([...input.options].some(option => option.value === initial.set)) input.value = initial.set;
+      input.value = resolveSet(initial.set);
       restoredSets = true;
     }
   },sync};
@@ -77,8 +118,10 @@
     status.scrollIntoView({block:'start',behavior:'instant'});
   });
   window.addEventListener('popstate',() => {
-    restore(Object.fromEntries(new URL(location.href).searchParams));
+    const values=Object.fromEntries(new URL(location.href).searchParams);
+    restore(values);
     if(catalogueReady) renderCatalogue();
+    else {initial=values;restoredSets=false;}
   });
   if(catalogueReady) renderCatalogue();
 })();
