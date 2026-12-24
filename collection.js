@@ -10,6 +10,13 @@ const fmt = n => Number(n || 0).toLocaleString('en-GB');
 const isStaffCard = card => card.staff || card.set === "staff_exclusives";
 const rarityLabel = (card, rarity) => isStaffCard(card) ? "Staff" : label(rarity);
 const label = text => String(text || '').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+const setNames = new Map();
+const setLabel = set => setNames.get(set) || label(set);
+function rememberSetNames(cards, names={}) {
+  Object.entries(names).forEach(([set,name])=>{if(name)setNames.set(set,name);});
+  cards.forEach(card=>{if(card.set && card.set_name)setNames.set(card.set,card.set_name);});
+}
+const sortedSets = sets => [...new Set(sets)].sort((a,b)=>setLabel(a).localeCompare(setLabel(b)) || a.localeCompare(b));
 let allCards = [], currentPage = 1, pages = 1, view = 'profile';
 let requestVersion = 0, inventoryLoaded = false, profileData = null;
 let mediaVersion = 0, imageURLs = new Set(), profileURLs = new Set();
@@ -24,7 +31,7 @@ function catalogueSpoilerHidden(card) {
     (card.type === 'secret' || (card.rarities || []).includes('secret_mythical'));
 }
 function catalogueSearchText(card) {
-  return catalogueSpoilerHidden(card) ? 'secret mythical card' : (card.name+' '+card.id).toLowerCase();
+  return catalogueSpoilerHidden(card) ? 'secret mythical card' : (card.name+' '+card.id+' '+(card.set_name || setLabel(card.set))).toLowerCase();
 }
 const catalogueSpoilerSwitch = $('show-catalogue-spoilers');
 if(catalogueSpoilerSwitch) {
@@ -148,7 +155,7 @@ function openDetails(card,isInventory,source,setImage,urls) {
     }
     const marketLink=el('a','Browse Market','btn');marketLink.href='./market.html';actions.append(marketLink);info.append(actions);
   } else {
-    info.append(el('p',isStaffCard(card)?'Staff Exclusive · '+fmt(card.printed)+' printed':label(card.set)+' · '+label(card.type)+' · '+fmt(card.printed)+' printed across all variants'));
+    info.append(el('p',isStaffCard(card)?'Staff Exclusive · '+fmt(card.printed)+' printed':(card.set_name || setLabel(card.set))+' · '+label(card.type)+' · '+fmt(card.printed)+' printed across all variants'));
     const list=el('div',undefined,'rarity-list');
     card.rarities.forEach(rarity=>list.append(el('span',rarityLabel(card,rarity)+' · '+fmt(card.printed_by_rarity[rarity] || 0)+' printed','tag')));
     info.append(list,el('p',isStaffCard(card)?'Available '+card.availability?.starts_on+' – '+card.availability?.ends_on+' (KST).':'Artwork preview. Borders and variant details depend on the rarity and card you pull.'));
@@ -175,7 +182,7 @@ function cardTile(card,isInventory,urls=imageURLs){
   const button=el('button',undefined,'card-button');button.type='button';button.setAttribute('aria-label','View '+card.name);
   const art=imagePlaceholder(),info=el('div',undefined,'card-info');
   if(isInventory){applyRarity(article,card.rarity);applyRarity(art,card.rarity);}
-  info.append(el('span',isStaffCard(card)?'Staff':isInventory?rarityLabel(card,card.rarity):label(card.set),'tag'),el('h3',card.name));
+  info.append(el('span',isStaffCard(card)?'Staff':isInventory?rarityLabel(card,card.rarity):card.set_name || setLabel(card.set),'tag'),el('h3',card.name));
   if(isInventory){info.append(el('p','Print #'+fmt(card.serial)+' / '+fmt(card.printed)),el('p',card.code,'code'));if(card.signed || card.birthday)info.append(el('p',[card.signed?'Signed':'',card.birthday?'Birthday':''].filter(Boolean).join(' · ')));}
   else info.append(el('p',fmt(card.printed)+' printed'),el('p',card.rarities.map(rarity=>rarityLabel(card,rarity)).join(' · ')));
   let loadedSource=null;
@@ -188,7 +195,8 @@ function cardTile(card,isInventory,urls=imageURLs){
 function populateSets(cards){
   const selected=$('set').value;
   $('set').replaceChildren(new Option('All sets','all'));
-  [...new Set(cards.map(card=>card.set))].sort().forEach(set=>$('set').append(new Option(label(set),set)));
+  rememberSetNames(cards);
+  sortedSets(cards.map(card=>card.set)).forEach(set=>$('set').append(new Option(setLabel(set),set)));
   if([...$('set').options].some(option=>option.value===selected))$('set').value=selected;
 }
 async function loadCatalogue(){
@@ -339,10 +347,10 @@ async function loadCollections(){
   try{
     const data=await api('/api/me/collections?basis='+$('collection-basis').value,{privateRequest:true});
     if(version!==collectionRequest || token!==activeToken || !token)return;
-    collectionData=data;collectionPage=1;
+    collectionData=data;collectionPage=1;rememberSetNames(data.cards,data.set_names);
     const selected=$('collection-set').value;
     $('collection-set').replaceChildren(new Option('All sets','all'));
-    Object.keys(data.summaries || Object.fromEntries(data.cards.map(card=>[card.set,{}]))).sort().forEach(set=>$('collection-set').append(new Option(label(set),set)));
+    sortedSets(Object.keys(data.summaries || Object.fromEntries(data.cards.map(card=>[card.set,{}])))).forEach(set=>$('collection-set').append(new Option(setLabel(set),set)));
     if([...$('collection-set').options].some(option=>option.value===selected))$('collection-set').value=selected;
     renderCollections();status('Collection progress updated · '+(data.basis==='owned'?'Currently owned cards':'Lifetime discoveries'));
   }catch(error){if(version===collectionRequest)status(error.message,true);}
@@ -355,13 +363,14 @@ function renderCollections(){
   const groups=new Map();
   if(collectionData.summaries)Object.entries(collectionData.summaries).forEach(([set,value])=>groups.set(set,value));
   else collectionData.cards.forEach(card=>{const value=groups.get(card.set)||{done:0,total:0};value.done+=card.collected;value.total+=card.total;groups.set(card.set,value);});
-  groups.forEach((value,setId)=>{
+  sortedSets(groups.keys()).forEach(setId=>{
+    const value=groups.get(setId);
     if(set!=='all'&&set!==setId)return;
     const item=el('div',undefined,'set-summary');
-    item.append(el('strong',label(setId)),el('span',fmt(value.done)+' / '+fmt(value.total)+' variants · '+(value.total?(value.done*100/value.total).toFixed(1):'0')+'%'));
-    const progress=el('progress');progress.max=value.total||1;progress.value=value.done;progress.setAttribute('aria-label',label(setId)+' completion');item.append(progress);summary.append(item);
+    item.append(el('strong',setLabel(setId)),el('span',fmt(value.done)+' / '+fmt(value.total)+' variants · '+(value.total?(value.done*100/value.total).toFixed(1):'0')+'%'));
+    const progress=el('progress');progress.max=value.total||1;progress.value=value.done;progress.setAttribute('aria-label',setLabel(setId)+' completion');item.append(progress);summary.append(item);
   });
-  const matches=collectionData.cards.filter(card=>(!q||(card.name+' '+card.id).toLowerCase().includes(q))&&(set==='all'||card.set===set)&&(member==='all'||card.members.includes(member))).map(card=>({
+  const matches=collectionData.cards.filter(card=>(!q||(card.name+' '+card.id+' '+(card.set_name || setLabel(card.set))).toLowerCase().includes(q))&&(set==='all'||card.set===set)&&(member==='all'||card.members.includes(member))).map(card=>({
     ...card,shownVariants:card.variants.filter(v=>(rarity==='all'||v.rarity===rarity)&&variantMatches(v,kind)&&(!missing||!v.collected))
   })).filter(card=>card.shownVariants.length);
   collectionPages=Math.max(1,Math.ceil(matches.length/12));collectionPage=Math.min(collectionPage,collectionPages);

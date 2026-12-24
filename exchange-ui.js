@@ -79,7 +79,7 @@
   }
   function requirementsText(req) {
     if(!req)return 'Open to offers';
-    const parts=[req.card_name,req.set?label(req.set):'',req.member?label(req.member):'',req.rarity?label(req.rarity):'',req.signed==='yes'?'Signed':req.signed==='no'?'Unsigned':'',req.birthday==='yes'?'Birthday':req.birthday==='no'?'Non-birthday':''].filter(Boolean);
+    const parts=[req.card_name,req.set?(req.set_name||label(req.set)):'',req.member?label(req.member):'',req.rarity?label(req.rarity):'',req.signed==='yes'?'Signed':req.signed==='no'?'Unsigned':'',req.birthday==='yes'?'Birthday':req.birthday==='no'?'Non-birthday':''].filter(Boolean);
     return parts.length?'Looking for: '+parts.join(' · '):'Open to offers';
   }
   async function markTrade(cards) {
@@ -94,7 +94,8 @@
       const previous=cards.length===1?(cards[0].requirements||{}):{},form=el('form'),fields=el('div',undefined,'trade-requirement-fields');
       const search=field('Find a specific card (optional)','search');search.input.placeholder='Search card names…';search.input.maxLength=100;
       const artwork=selectField('Specific card',[['','Any card matching the choices below']]);
-      const pack=selectField('Pack',[['','Any pack'],...[...new Set(catalogue.cards.map(c=>c.set))].sort().map(set=>[set,label(set)])]);
+      const sets=new Map(catalogue.cards.map(c=>[c.set,c.set_name||label(c.set)]));
+      const pack=selectField('Pack',[['','Any pack'],...[...sets.entries()].sort((a,b)=>a[1].localeCompare(b[1])||a[0].localeCompare(b[0]))]);
       const member=selectField('Member',[['','Any member'],...['rm','jin','suga','jhope','jimin','v','jungkook'].map(m=>[m,label(m)])]);
       const rarity=selectField('Rarity',[['','Any rarity'],...['common','uncommon','rare','event','legendary','mythical','secret_mythical'].map(r=>[r,label(r)])]);
       const signed=selectField('Signature',[['any','Any signature'],['yes','Signed'],['no','Unsigned']]),birthday=selectField('Birthday',[['any','Any edition'],['yes','Birthday only'],['no','Non-birthday only']]);
@@ -106,7 +107,7 @@
       [pack,member,rarity].forEach(f=>f.input.onchange=()=>{drawCards();changed();});[artwork,signed,birthday].forEach(f=>f.input.onchange=changed);search.input.oninput=()=>{drawCards();changed();};
       fields.append(pack.wrap,member.wrap,rarity.wrap,signed.wrap,birthday.wrap);form.append(search.wrap,artwork.wrap,fields,review,error,submit);M.body.append(form);
       form.onsubmit=e=>{e.preventDefault();const req={card_id:artwork.input.value||null,set:pack.input.value||null,member:member.input.value||null,rarity:rarity.input.value||null,signed:signed.input.value,birthday:birthday.input.value};const key=JSON.stringify(req);
-        if(reviewed!==key){reviewed=key;const chosen=catalogue.cards.find(c=>c.id===req.card_id);review.textContent=requirementsText({...req,card_name:chosen?.name})+' · Applies to '+cards.length+' selected '+(cards.length===1?'card':'cards')+'.';submit.textContent='Confirm Trade Listing';return;}
+        if(reviewed!==key){reviewed=key;const chosen=catalogue.cards.find(c=>c.id===req.card_id);review.textContent=requirementsText({...req,card_name:chosen?.name,set_name:sets.get(req.set)})+' · Applies to '+cards.length+' selected '+(cards.length===1?'card':'cards')+'.';submit.textContent='Confirm Trade Listing';return;}
         M.mutate('/api/me/market/exchange',{action:'wtt_bulk',copy_ids:cards.map(c=>c.id),requirements:req},submit,error,()=>success('Your trade listing is ready. Collectors can now match against your preferences.'));
       };
     }catch(err){if(live(version)){loading.remove();error.textContent=err.message;M.body.append(error);}}

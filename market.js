@@ -5,6 +5,8 @@
   const node = (tag, text, cls) => {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const fmt = n => Number(n || 0).toLocaleString('en-GB');
   const label = value => String(value || '').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const setNames = new Map();
+  const setLabel = set => setNames.get(set) || label(set);
   const isMarket = document.body.dataset.page === 'market';
   let token=sessionStorage.getItem('namjoon_session') || '', wallet=null, page=1, pages=1, scope='all', kind='wts', generation=0, busy=false;
   let inventoryGeneration=0, privateImages=new Set();
@@ -75,10 +77,13 @@
       const data=await api((kind==='wts'?'/api/market?':'/api/market/exchange?')+params,{auth:!!wallet});if(version!==generation)return;
       page=data.page;pages=data.pages;$('market-grid').classList.remove('exchange-offers-grid');$('market-grid').replaceChildren(...data.listings.map(card=>tile(card,kind==='wts'?(card=>card.available_count>1?window.NamjoonExchange.group(card):openListing(card)):card=>window.NamjoonExchange.open(card))));
       if(!data.listings.length)$('market-grid').append(node('div',scope==='mine'?'You have no active listings. Use Sell a Card to add one.':'No listings match these filters. Try another search.','market-empty'));
-      remember();status(fmt(data.total)+' '+(data.total===1?'listing':'listings')+(scope==='mine'?' in your shop':''));
+      status(fmt(data.total)+' '+(data.total===1?'listing':'listings')+(scope==='mine'?' in your shop':''));
       $('market-page').textContent='Page '+page+' of '+pages;
       const select=$('market-set'),selected=select.value;
-      data.sets.forEach(pack=>{if(![...select.options].some(option=>option.value===pack))select.append(new Option(label(pack),pack));});select.value=selected;window.syncMarketDropdowns?.();
+      Object.entries(data.set_names || {}).forEach(([id,name])=>{if(name)setNames.set(id,name);});
+      const sets=[...new Set([...Array.from(select.options,o=>o.value).filter(id=>id!=='all'),...data.sets])];
+      sets.sort((a,b)=>setLabel(a).localeCompare(setLabel(b))||a.localeCompare(b));
+      select.replaceChildren(new Option('All sets','all'),...sets.map(id=>new Option(setLabel(id),id)));select.value=selected;remember();window.syncMarketDropdowns?.();
     }catch(error){if(version!==generation)return;status(error.message,true);}
     finally{if(version===generation){$('market-prev').disabled=page<=1;$('market-next').disabled=page>=pages;}}
   }
@@ -167,8 +172,8 @@
     get body(){return body;},get dialog(){return dialog;},get wallet(){return wallet;},openListing,get kind(){return kind;},get page(){return page;},get scope(){return scope;},query,
     setPage(value){page=value;},setKind(value){kind=value;page=1;scope='all';if($('market-ownership').value==='supply'&&value!=='wtb')$('market-ownership').value='all';if(value==='wtt'&&['cheapest','priciest'].includes($('market-sort').value))$('market-sort').value='newest';setScope('all');},
     setPagination(data){page=data.page;pages=data.pages;$('market-page').textContent='Page '+page+' of '+pages;$('market-prev').disabled=page<=1;$('market-next').disabled=page>=pages;}};
-  function remember(){const state=Object.fromEntries(query());state.scroll=window.scrollY;try{sessionStorage.setItem('namjoon-market-view',JSON.stringify(state));}catch{}}
-  function restore(){try{const state=JSON.parse(sessionStorage.getItem('namjoon-market-view')||'{}');if(state.set&&state.set!=='all')$('market-set').append(new Option(label(state.set),state.set));['member','set','rarity','ownership','sort'].forEach(key=>{if(state[key]&&[...$('market-'+key).options].some(x=>x.value===state[key]))$('market-'+key).value=state[key];});$('market-search').value=state.q||'';if($('market-group'))$('market-group').checked=state.group==='yes';if($('market-matching'))$('market-matching').checked=state.matching==='yes';window.__marketScroll=Number(state.scroll)||0;$('market-signed').checked=state.signed==='yes';$('market-birthday').checked=state.birthday==='yes';page=Math.max(1,Number(state.page)||1);if(['wts','wtb','wtt'].includes(state.kind))kind=state.kind;if(wallet&&state.scope==='mine')scope='mine';}catch{}}
+  function remember(){const state=Object.fromEntries(query());state.scroll=window.scrollY;state.setName=setLabel(state.set);try{sessionStorage.setItem('namjoon-market-view',JSON.stringify(state));}catch{}}
+  function restore(){try{const state=JSON.parse(sessionStorage.getItem('namjoon-market-view')||'{}');if(state.set&&state.set!=='all'){if(state.setName)setNames.set(state.set,state.setName);$('market-set').append(new Option(setLabel(state.set),state.set));}['member','set','rarity','ownership','sort'].forEach(key=>{if(state[key]&&[...$('market-'+key).options].some(x=>x.value===state[key]))$('market-'+key).value=state[key];});$('market-search').value=state.q||'';if($('market-group'))$('market-group').checked=state.group==='yes';if($('market-matching'))$('market-matching').checked=state.matching==='yes';window.__marketScroll=Number(state.scroll)||0;$('market-signed').checked=state.signed==='yes';$('market-birthday').checked=state.birthday==='yes';page=Math.max(1,Number(state.page)||1);if(['wts','wtb','wtt'].includes(state.kind))kind=state.kind;if(wallet&&state.scope==='mine')scope='mine';}catch{}}
   async function init(){await loadWallet();restore();if(!wallet){scope='all';$('market-ownership').value='all';}await browse();if(window.__marketScroll)window.scrollTo(0,window.__marketScroll);const id=new URLSearchParams(location.search).get('listing');if(id)await openListing({id});window.NamjoonExchange?.syncTabs();}
   window.addEventListener('pagehide',remember);init();setInterval(()=>{if(!document.hidden&&!dialog.open&&!busy)browse(true);},30000);
 })();
